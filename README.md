@@ -32,7 +32,7 @@ AIが [`refer-doc/init-setup-guide.md`](./refer-doc/init-setup-guide.md) の手�
 AIの行動規範となる最優先ルールファイル。内容は**200行未満に収める**ことが推奨されている。
 
 > [!NOTE]
-> Gemini系ツールでは`AGENTS.md`も読み込むが`GEMINI.md`が優先されます。
+> Antigravity CLI では`GEMINI.md`と`AGENTS.md`の両方が読み込まれ、見つかったものはすべて足し合わされます（どちらかが優先されるわけではありません）。
 
 ### サブエージェント（`.agents/agents`）: 
 タスクを並列処理する専門アシスタント。作業を分担することでメインエージェントの記憶容量（コンテキスト）の圧迫を防ぎ、回答精度を保ちます。
@@ -53,10 +53,13 @@ grill（厳しく尋問するという意味らしい）という名前のとお
 ### フック（`.agents/hooks`）: 
 特定フェーズ時に発動するシステム制約。これにより自動的に発動する機能を付与したり、AI制御を実現できたりする。  
 ※同梱のフック（`.agents/hooks`）は `.agents/hooks.json` で登録済みです。自作のフックを追加する場合は [`hook-setup-guide.md`](./refer-doc/hook-setup-guide.md) を参照してください。
+- フックが正しく登録されているかは `/hooks` コマンドで確認できます。
+- Claude Code 版にある、日本語の説明がないコマンド実行をブロックするフック（`PreToolUse`）はありません。
 
 > [!CAUTION]
 > 各種フックはPythonスクリプトなので[Download Python | Python.org](https://www.python.org/downloads/)からPythonをインストールしてください。
 > - `.agents/hooks.json` の実行コマンドは Mac / Linux 用の `python3` です。**Windows OS では `python` に書き換えて**ください（例：`"command": "python ./hooks/pre-invocation-inject.py"`）。
+> - Antigravity CLI では、`~/.gemini/antigravity-cli/settings.json` に書いたフックは読み込まれません。フックは `.agents/hooks.json`（ワークスペース）か `~/.gemini/config/hooks.json`（グローバル）に書きます。
 
 ### MCP（`.agents/mcp_config.json`）: 
 AIと外部サービスをつないで、AIの対応範囲を拡張するための規格（仕組み）。
