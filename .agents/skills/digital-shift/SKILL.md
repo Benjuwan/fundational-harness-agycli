@@ -6,8 +6,6 @@ description: 手書きのメモ・資料・契約書・議事録・アンケー�
 # 手書き資料のマークダウン変換「デジタルシフト」スキル
 手書きのメモ・資料・契約書・議事録・アンケートなどアナログ紙媒体PDF/画像を、原本に極めて忠実な生文字起こし（P1）および体系的な構造化Markdown（P2）へ変換し、二重の第三者検証（機械的監査＋検証サブエージェント qa-auditorによる視覚突合監査）を徹底するスキルです。
 
-<instructions>
-
 ## ルールと制約（絶対遵守）
 
 - **事前承認（HITL）の必須化**: 各フェーズの開始前、コマンド実行前、およびサブエージェント起動前には、必ずユーザーへ作業内容と対象ファイルを提示し、「y（はい）」の承認を得てから実行すること。
@@ -64,7 +62,7 @@ flowchart TD
 
 ### フェーズ 2: P1 生文字起こし (Raw Transcript)
 1. ユーザーに「特化型サブエージェント（`handwritten-doc-extractor`）による生文字起こしを開始します。よろしいですか？ (y/n)」と確認する。
-2. 承認後、画像ごとに特化型カスタムサブエージェント（`@handwritten-doc-extractor`）を呼び出し、原本忠実な生文字起こしを実行させる。
+2. 承認後、画像ごとに特化型カスタムサブエージェント（`handwritten-doc-extractor`）を呼び出し、原本忠実な生文字起こしを実行させる。
    - **サブエージェントへの指示内容**:
      - `image_path`: `tasks/digital-shift/tmp/images/<label>/page_001.png`
      - `output_path`: `tasks/digital-shift/tmp/raw/<label>/raw_page_001.md`
@@ -94,7 +92,7 @@ flowchart TD
 
 ### フェーズ 5: P2 構造化・Markdown成形 (Structured Markdown)
 1. ユーザーに「生文字起こしのPASSを確認しました。構造化Markdownへの成形を開始します。よろしいですか？ (y/n)」と確認する。
-2. 承認後、特化型カスタムサブエージェント（`@handwritten-doc-extractor`）を呼び出し、体系的なMarkdownへ成形させる。
+2. 承認後、特化型カスタムサブエージェント（`handwritten-doc-extractor`）を呼び出し、体系的なMarkdownへ成形させる。
    - **サブエージェントへの指示内容**:
      - `image_path`: `tasks/digital-shift/tmp/images/<label>/page_001.png`
      - `output_path`: `tasks/digital-shift/markdown/<label>/structured_page_001.md`
@@ -116,5 +114,3 @@ flowchart TD
 1. ユーザーへ最終出力された構造化Markdownファイル（`tasks/digital-shift/markdown/`）を提示・報告する。
 2. `tasks/digital-shift/tmp/` 配下に作成された一時画像ファイル、中間生データ、監査レポートなどの削除対象リストをユーザーへ提示し、「一時ファイルをクリーンアップしてよろしいですか？ (y/n)」と確認する。
 3. ユーザー承認後、安全にクリーンアップを実行してタスク完了とする。
-
-</instructions>

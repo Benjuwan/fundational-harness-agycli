@@ -1,6 +1,6 @@
 ---
 name: explain-visually
-description: 長大なドキュメント（業務マニュアル、企画書、要件定義書、議事録、調査レポート、設計書、ソースコード等）を読み解き、Mermaid図やCSSパーツを組み合わせた美しい解説HTMLを生成してブラウザで開くスキル。開発時はPR・Issueも対象。「/explain-visually」「ビジュアル解説を作って」「図解HTMLを作成して」「このドキュメントをわかりやすく解説して」「設計書を図解して」などの指示で発動します。
+description: 文書（企画書・仕様書・議事録・設計文書など）を図付きの解説HTMLに再構成してブラウザで表示する。開発時はPR・Issueも対象。「/explain-visually」コマンドによる手動起動専用。
 ---
 
 # ビジュアル付きの解説ページを作る
@@ -8,8 +8,6 @@ description: 長大なドキュメント（業務マニュアル、企画書、�
 長い文書（企画書・仕様書・議事録・契約書・計画文書など。開発時はPull Request・Issueも対象）を、図と短い文で理解できる1枚のHTMLにする。あなた（このスキルを実行するエージェント）が対象を読み切り、要点と判断ポイントを抽出し、`assets/template.html` を土台にページを組み立て、実際に描画して確認してから開く。
 
 読み手は原文を読んでいない前提で書く。原文の要約ではなく、**原文では離れた場所に散っている事実を、理解に必要な順序で並べ直したもの**を作る。
-
-<instructions>
 
 - テンプレート: `.agents/skills/explain-visually/assets/template.html`
 - 検証スクリプト: `.agents/skills/explain-visually/scripts/verify_page.py`（python3 標準ライブラリのみで動作。Google Chrome を外部コマンドとして使う）
@@ -26,7 +24,7 @@ description: 長大なドキュメント（業務マニュアル、企画書、�
 - 描画検証（`verify_page.py`）は、テンプレートが CDN（jsdelivr）から Mermaid を取得して実行するため、**検証時に外部ホスト（`cdn.jsdelivr.net`）への通信が発生する**。ネットワーク遮断環境では図が描画されず検証に失敗する
 - Google Chrome がインストール済み（macOS 既定は `/Applications/Google Chrome.app`。別パスの場合は環境変数 `CHROME_PATH` で指定できる）
 - 開発時にPR・Issueを対象にする場合は `gh` が認証済み（詳細は末尾「付録: PR・Issue を対象にする（開発者向け）」を参照）
-- `verify_page.py` の実行はまず通常どおり試す。**サンドボックス制限で Chrome の起動や CDN 到達に失敗する場合は、サンドボックス無し（`BypassSandbox: true`）で再実行する**（サンドボックス内では Chrome がプロファイルを作成できず起動に失敗したり、Mermaid の CDN に到達できないことがある）
+- `verify_page.py` の実行はまず通常どおり試す。**サンドボックス制限で Chrome の起動や CDN 到達に失敗する場合は、サンドボックスのバイパス（権限緩和）で再実行する**（サンドボックス内では Chrome がプロファイルを作成できず起動に失敗したり、Mermaid の CDN に到達できないことがある）
 - コマンド実行（`verify_page.py` や `open`）の前に、必ずユーザーへ操作内容を日本語で説明し事前承認を得ること
 
 ## 手順
@@ -80,7 +78,7 @@ description: 長大なドキュメント（業務マニュアル、企画書、�
 
 ### 4. 検証する
 
-`verify_page.py` を主手段として使う。まず通常どおり実行し、サンドボックス制限でChrome起動やCDN到達に失敗する場合はサンドボックス無し（`BypassSandbox: true`）で再実行する。
+`verify_page.py` を主手段として使う。まず通常どおり実行し、サンドボックス制限でChrome起動やCDN到達に失敗する場合はサンドボックスのバイパス（権限緩和）で再実行する。
 
 ```bash
 python3 .agents/skills/explain-visually/scripts/verify_page.py tasks/[プロジェクト名]/explain-visually/<対象名>.html
@@ -88,7 +86,7 @@ python3 .agents/skills/explain-visually/scripts/verify_page.py tasks/[プロジ�
 
 出力の `ok` が `true` になり、`mermaidRendered` が `mermaidSources` と一致することを確認する。`warnings` があれば直してから再実行する。
 
-そのうえで `screenshot` のパスをReadし、**実際の見た目を目視する**。機械的な確認では次のような崩れを検出できない。
+そのうえで `screenshot` のパスの画像を読み込み、**実際の見た目を目視する**。機械的な確認では次のような崩れを検出できない。
 
 - ラベルが枠に収まらず折り返して溢れている
 - 図が横に広がりすぎて読めない
@@ -148,9 +146,9 @@ open tasks/[プロジェクト名]/explain-visually/<対象名>.html
 
 | 症状 | 対応 |
 | --- | --- |
-| Chrome が `Failed to create headless user data directory` や `Operation not permitted` で起動しない | サンドボックスが原因。サンドボックス無し（`BypassSandbox: true`）で再実行する |
+| Chrome が `Failed to create headless user data directory` や `Operation not permitted` で起動しない | サンドボックスが原因。サンドボックスのバイパス（権限緩和）で再実行する |
 | Chrome が見つからないと出る | インストール先が既定と異なる。環境変数 `CHROME_PATH` に実行ファイルのパスを設定して再実行する |
-| `mermaidReady` が false | CDNに到達できていない。サンドボックス無しで再実行する。それでも false なら記法エラーを疑い、図を1枚ずつに減らして切り分ける |
+| `mermaidReady` が false | CDNに到達できていない。サンドボックスのバイパス（権限緩和）で再実行する。それでも false なら記法エラーを疑い、図を1枚ずつに減らして切り分ける |
 | `mermaidRendered` が `mermaidSources` より少ない | 記法エラーか id の衝突。テンプレートの script を書き換えていないか確認する |
 | 図やラベルが他の要素に重なる | ほぼ id の衝突。「Mermaid の使い方」の1を確認する |
 | `pageHeight` が取得できない警告が出る | テンプレート末尾の高さ出力scriptを消している。戻す |
@@ -159,7 +157,7 @@ open tasks/[プロジェクト名]/explain-visually/<対象名>.html
 
 開発時に Pull Request・Issue を指定された場合のみ、この節を使う。
 
-まず `gh` の認証を確認する。未認証の場合は、プロンプト入力欄で `gh auth login` を実行するようユーザーへ案内する（このスキルからは実行しない）。
+まず `gh` の認証を確認する。未認証の場合は、プロンプト入力欄で `! gh auth login` を実行するようユーザーへ案内する（このスキルからは実行しない）。
 
 **Pull Requestの場合**、次を順に読む。差分だけでは意図が分からないため、実装の本体まで開く。
 
@@ -190,7 +188,5 @@ gh issue view <番号> --repo <owner/repo> --comments
 
 | 症状 | 対応 |
 | --- | --- |
-| `gh` が TLS エラーや接続失敗になる | サンドボックスが原因のことがある。サンドボックス無し（`BypassSandbox: true`）で再実行する |
-| `gh` が認証エラーになる | 未認証。プロンプト入力欄で `gh auth login` を実行するようユーザーへ案内する |
-
-</instructions>
+| `gh` が TLS エラーや接続失敗になる | サンドボックスが原因のことがある。サンドボックスのバイパス（権限緩和）で再実行する |
+| `gh` が認証エラーになる | 未認証。プロンプト入力欄で `! gh auth login` を実行するようユーザーへ案内する |

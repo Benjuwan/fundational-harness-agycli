@@ -1,6 +1,6 @@
 # サブエージェント・ミッションブリーフ雛形
 
-本ファイルは、[SKILL.md](../SKILL.md) Phase1 で各ペルソナ（サブエージェント）を逐次起動する際に渡す **指令書（ミッション・ブリーフ）の雛形** です。ルール継承漏れ・文脈汚染を防ぐため、[`subagent-policy.md`](../../../rules/subagent-policy.md) 3 の必須要素（基本制約／目的・背景・参照パス／完了条件／暗黙の制約と保護範囲／報告・完了形式／Artifact Log）を満たすこと。
+本ファイルは、[SKILL.md](../SKILL.md) Phase1 で各ペルソナ（サブエージェント）を逐次起動する際に渡す **指令書（ミッション・ブリーフ）の雛形** です。ルール継承漏れ・文脈汚染を防ぐため、[`subagent-policy.md`](../../../rules/subagent-policy.md) §3 の必須要素（基本制約／目的・背景・参照パス／完了条件／暗黙の制約と保護範囲／報告・完了形式／Artifact Log）を満たすこと。
 
 > [!CAUTION]
 > - サブエージェントの複数起動は **y/n 事前承認が必須**（[`subagent-policy.md`](../../../rules/subagent-policy.md)）。承認前に起動しない。
@@ -18,7 +18,7 @@
 - 報告・思考・出力はすべて日本語で行うこと。
 - `GEMINI.md` および `.agents/rules/` の各種ルールを遵守すること（特に HITL 事前承認・破壊的操作ポリシー）。
 - ブラウザ操作は `playwright-mcp`（Playwright系ツール）を用いること。自己流スクリプト（車輪の再発明）は禁止。
-  ※`playwright-mcp` が起動不能な場合は、推測でスキップせず、**代替ツールへ自律的に切り替えず**、その事実をメインエージェントへエスカレーションして指示を仰ぐこと（フォールバック手段の採否はメイン側が判断する。`.agents/rules/troubleshooting.md` 5 準拠）。
+  ※`playwright-mcp` が起動不能な場合は、推測でスキップせず、**代替ツールへ自律的に切り替えず**、その事実をメインエージェントへエスカレーションして指示を仰ぐこと（フォールバック手段の採否はメイン側が判断する。`.agents/rules/troubleshooting.md` §5 準拠）。
 
 ## 1. 目的・背景・参照パス
 - 監査の目的: <対象サイトと今回の監査で明らかにしたいこと（例: 主要導線における品質・UX上の問題点の洗い出し）>
@@ -26,7 +26,7 @@
 - 開始URL: <URL>
 - 参照パス:
   - 観測プロトコル: `.agents/skills/multi-persona-site-audit/references/observation-protocol.md`
-  - <メインエージェントが用意した確定要件・進捗などの参照ファイル（例: `tasks/tmp/[CurrentSessionName]_implementation_plan.md`）>
+  - <メインエージェントが用意した確定要件・進捗などの参照ファイル（例: `tasks/[CurrentSessionName]_implementation_plan.md`）>
 
 ## 2. 暗黙の制約と保護範囲
 - アクセス（読取・書込）禁止: `.env` 系（環境変数）、秘密鍵（`*.pem`, `id_rsa` 等）、`.git/`、`~/.gemini/antigravity-cli/settings.json`。読み取り・出力ともに禁止（詳細は `.agents/rules/minimal-security-guidelines.md` に準拠）。
@@ -40,14 +40,14 @@
 - 背景設定: <薄く。作り込みすぎない>
 - 【安全制約】CV関連ページ（問い合わせ／会員登録／カート／決済／その他あらゆる状態変更を伴う送信フォーム）は
   **閲覧のみ**。遷移・スクロール・スクリーンショットは可。**入力・送信・カート追加などサーバ/セッションの状態を変える操作は行わない**。
-  検索・絞り込み等の冪等操作（サーバ状態を変えないGET）は操作可（詳細は `.agents/skills/multi-persona-site-audit/references/observation-protocol.md` 5）。
+  検索・絞り込み等の冪等操作（サーバ状態を変えないGET）は操作可（詳細は `.agents/skills/multi-persona-site-audit/references/observation-protocol.md` §5）。
 
 ## 4. セッションのリセット（開始時に必ず実施）
 - 前ペルソナの状態（Cookie／ログイン／localStorage／スクロール位置）を持ち越さないこと。
   `playwright-mcp` でのリセット手順:
   - 推奨: `browser_close` を実行した上で `browser_navigate(url: "<開始URL>")` で開始（新規クリーンコンテキスト）。
   - 同一セッション利用時は `browser_evaluate` で `localStorage.clear(); sessionStorage.clear();` を実行後に `browser_navigate` で再訪。
-- 詳細は `.agents/skills/multi-persona-site-audit/references/observation-protocol.md` 2「セッションのリセット」を参照。
+- 詳細は `.agents/skills/multi-persona-site-audit/references/observation-protocol.md` §2「セッションのリセット」を参照。
 
 ## 5. タスクシナリオ（何を操作するか）
 <persona-scenarios.md の該当雛形をサイト種別に合わせて微調整して貼る>

@@ -4,9 +4,7 @@ description: AIがブランチ作成・コミット・PR作成を行う際のGit
 ---
 
 # ブランチ・コミット・PR ガイドライン | Branch / Commit / PR Guidelines for AI
-このガイドラインは、AIがブランチ作成・コミット・PR作成を自動実行する際に従うべき規約です。プロジェクトのルートに置いたAIのシステムプロンプト・憲法（例：GEMINI.md, AGENTS.md）から参照してください。
-
-<instructions>
+このガイドラインは、AIがブランチ作成・コミット・PR作成を自動実行する際に従うべき規約です。プロジェクトのルートに置いたAIのシステムプロンプト・憲法（例：`/GEMINI.md`, `/AGENTS.md`）から参照してください。
 
 ## 参照ファイル
 | ファイル | 用途 |
@@ -144,15 +142,14 @@ BREAKING CHANGE: XMLレスポンスは廃止。
 ```
 
 ### プッシュはAIが実行しない（ユーザーの手動実行が必須）
-`git push` はシステムファイル（`~/.gemini/antigravity-cli/settings.json`）内の制約（DENY）によって**物理的にブロック**される。  
+`git push` は、初期セットアップガイド（`refer-doc/init-setup-guide.md`）の設定例どおりに `~/.gemini/antigravity-cli/settings.json` の `permissions.deny` に登録していれば、通常の記法（`git push ...`）は**物理的にブロック**される。  
 AIはコミットまでを担当し、以下の手順でユーザーへ引き渡すこと。
 1. コミット完了後、**現在のブランチ名を添えて**ユーザーへプッシュを依頼する。
 2. ユーザーがプロンプト入力欄で以下を実行する（`!` プレフィックスにより、その場でコマンドが実行され結果がセッションに取り込まれる）。
    ```
    ! git push -u origin <ブランチ名>
    ```
-3. プッシュ完了を確認してから、AIが `gh pr create` などのPR作成を行う。
-   - `gh` が未導入・未認証の場合は [`references/gh-cli-setup.md`](references/gh-cli-setup.md) を案内する。
+3. プッシュ完了を確認してから、`gh` が未導入・未認証の場合は [`references/gh-cli-setup.md`](references/gh-cli-setup.md) を案内した上で、AIが `gh pr create` などのPR作成を行う。
 
 ## 3. Pull Request規約
 
@@ -238,5 +235,3 @@ git branch -d <ブランチ名>
 - `git branch -d` が「未マージ」として拒否した場合（squash / rebase マージ等）は、`-D` に切り替えずに停止して確認する。
 - サンドボックスで `git pull` が失敗した場合は、回避策を試さず、ユーザーに `! git pull origin <デフォルトブランチ>` の実行を依頼する。
 - サンドボックスで `.git/config` の更新に失敗した場合（`could not lock config file`）、ブランチ自体は削除されるが、`branch.<ブランチ名>.*` の設定が残る。ユーザーに `! git config --remove-section branch.<ブランチ名>` と `! git fetch --prune` の実行を依頼する。
-
-</instructions>

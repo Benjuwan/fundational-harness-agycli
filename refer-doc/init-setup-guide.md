@@ -27,7 +27,7 @@
    - **対象ファイルパスと変換済みJSONの提示**:
      - 現在のOSに応じた設定ファイルの配置パスを明示する（Mac/Linux: `~/.gemini/antigravity-cli/settings.json`、Windows: `%USERPROFILE%\.gemini\antigravity-cli\settings.json`）。
      - 本ガイドの「[3. ステップ2: 必須初期設定 > (1) 行動制御・サンドボックス設定 (`settings.json`)](#1-行動制御サンドボックス設定-settingsjson)」の推奨設定をベースに、**現在のOSおよび本プロジェクトディレクトリの絶対パスへ置き換えた完成済みのJSONコード**（JSONパースエラー防止のためパス区切りは `/` を使用）をチャット欄に提示する。
-     - 既に `settings.json` が存在する場合は既存の設定を消さずに `permissions` 等をマージ（追記）し、存在しない場合は新規作成して保存するよう手順を案内する（※ステータスライン設定やキーバインド設定の詳細は「[6. 補足](#6-補足)」を参照するよう案内する）。
+     - 既に `settings.json` が存在する場合は既存の設定を消さずに `permissions` 等をマージ（追記）し、旧設定例の廃止・無効キー（`allowNonWorkspaceAccess`, `runningLightSpeed`）や無承認スクリプト実行許可（`command(regex:python tasks/.*)` 等）が含まれている場合は削除するよう案内する。ファイルが存在しない場合は新規作成して保存するよう手順を案内する（※ステータスライン設定やキーバインド設定の詳細は「[6. 補足](#6-補足)」を参照するよう案内する）。
    - **完了報告の待機**: ユーザーがファイルの保存を完了した旨を返信するまで作業を一時停止（待機）する（※ワークスペース外アクセス制限のため、AI側から `settings.json` を直接読み取って確認する操作は行わないこと）。
 
 3. **ステップ3: 設定読み込み確認（後処理確認）とテレメトリのオプトアウト案内**
@@ -65,10 +65,10 @@ AIによる不必要なコマンド実行や取り返しのつかないファイ
 
 - **設定ファイルの配置場所**:
   `~/.gemini/antigravity-cli/settings.json`
+  - ※注: `schema`（スキーマ）キーは [公式プラグインマニフェスト（plugin.json）](https://antigravity.google/docs/cli/plugins/#the-plugin-manifest-pluginjson) 用の定義（`https://antigravity.google/schemas/v1/plugin.json`）であり、CLI 本体のグローバル設定（`settings.json`）には指定しないでください（サーバー上にスキーマファイルが存在せず 404 Not Found エラーの原因となります）。
 
 ```json
 {
-  "allowNonWorkspaceAccess": true,
   "enableTerminalSandbox": true,
   "notifications": true,
   "permissions": {
@@ -81,15 +81,17 @@ AIによる不必要なコマンド実行や取り返しのつかないファイ
       "command(git status)",
       "command(git log)",
       "read_file(C:/Users/ユーザー名/Desktop/プロジェクト名/)",
-      "write_file(C:/Users/ユーザー名/Desktop/プロジェクト名/)",
-      "command(regex:python tasks/.*)",
-      "command(regex:pytest tasks/.*)",
-      "command(regex:node tasks/.*)"
+      "write_file(C:/Users/ユーザー名/Desktop/プロジェクト名/)"
     ],
     "deny": [
       "command(sudo)",
       "command(rm -rf)",
       "command(rm -fr)",
+      "command(rm -r -f)",
+      "command(rm -f -r)",
+      "command(rm -Rf)",
+      "command(rm -fR)",
+      "command(rm --recursive --force)",
       "command(git push)",
       "command(git reset --hard)",
       "command(git clean)",
@@ -99,12 +101,20 @@ AIによる不必要なコマンド実行や取り返しのつかないファイ
       "read_file(C:/Users/ユーザー名/.ssh)",
       "read_file(C:/Users/ユーザー名/.aws)",
       "read_file(C:/Users/ユーザー名/.gnupg)",
+      "read_file(C:/Users/ユーザー名/.config/gcloud)",
+      "read_file(C:/Users/ユーザー名/.config/gh)",
+      "read_file(C:/Users/ユーザー名/.docker/config.json)",
+      "read_file(C:/Users/ユーザー名/.npmrc)",
+      "read_file(C:/Users/ユーザー名/.pypirc)",
+      "read_file(C:/Users/ユーザー名/Desktop/プロジェクト名/.npmrc)",
       "read_file(C:/Users/ユーザー名/Desktop/プロジェクト名/.env)",
+      "read_file(C:/Users/ユーザー名/Desktop/プロジェクト名/.env.local)",
       "read_file(C:/Users/ユーザー名/Desktop/プロジェクト名/.dev.vars)",
       "write_file(C:/Users/ユーザー名/.ssh)",
       "write_file(C:/Users/ユーザー名/.aws)",
       "write_file(C:/Users/ユーザー名/.gnupg)",
       "write_file(C:/Users/ユーザー名/Desktop/プロジェクト名/.env)",
+      "write_file(C:/Users/ユーザー名/Desktop/プロジェクト名/.env.local)",
       "write_file(C:/Users/ユーザー名/Desktop/プロジェクト名/.dev.vars)"
     ],
     "ask": [
@@ -115,6 +125,7 @@ AIによる不必要なコマンド実行や取り返しのつかないファイ
       "command(rd)",
       "command(git worktree)",
       "command(git rebase)",
+      "command(git restore)",
       "command(git checkout --)",
       "command(git stash drop)",
       "command(git stash clear)",
@@ -124,18 +135,22 @@ AIによる不必要なコマンド実行や取り返しのつかないファイ
       "command(gh pr merge)"
     ]
   },
-  "runningLightSpeed": "fast",
   "toolPermission": "proceed-in-sandbox"
 }
 ```
 ※上記の `C:/Users/ユーザー名/Desktop/プロジェクト名/` などのパス指定は、ご利用のOS（Mac/Linux または Windows）および実際のプロジェクトディレクトリの絶対パスに置き換えて設定してください。
 
 > [!IMPORTANT]
-> **権限設定 (`permissions`) の考え方**
-> - **`allow`**: ユーザーの都度確認なしでAIが自律実行できる安全なコマンドを指定します。
-> - **`deny`**: ユーザーが指示や承認を出した場合でも、**AIに実行を固く禁止（ガード）するコマンド**を指定します。
-> - **`ask`**: AIが実行する前に、**必ずユーザーの承認を求めるコマンド**を指定します（優先順位は `deny` > `ask` > `allow`）。削除系や履歴を書き換える `git` 操作に加え、外部へ公開される PR の作成・マージ（`gh pr create` / `gh pr merge`）も対象にしています。`toolPermission: proceed-in-sandbox` ではサンドボックス内のコマンドが確認なしで実行されうるため、`ask` に入れておくことで確実に承認を挟めます。
+> **権限設定 (`permissions`) の考え方・注意事項**
+> - **照合の仕組み**: `command(...)` は語単位の前方一致（`regex:` を付けると正規表現）、`read_file(...)`・`write_file(...)` はパスの前方一致です。優先順位は `deny` ＞ `ask` ＞ `allow` です。
+> - **`allow`**: MCP（`context7`・`playwright`）、参照系の `git`、`npm test`・`npm run`、プロジェクトの読み取り・書き込み。**`command` の `allow` に一致するコマンドは、サンドボックスの内外を問わず承認なしで実行されます。**
+> - **`ask`**: 削除系（`rm`・`rmdir` と Windows の `Remove-Item`・`del`・`rd`）、`git worktree`・`git rebase`・`git restore` などの取り消しにくい `git` 操作、外部へ公開される PR の作成・マージ（`gh pr create` / `gh pr merge`）。必ず承認を求めます（`toolPermission: proceed-in-sandbox` ではサンドボックス内のコマンドが確認なしで実行されうるため、`ask` に入れておくことで確実に承認を挟めます）。
+> - **`deny`**: 強制削除（`rm -rf` など7つの書き方）、`git push`、`git reset --hard`、`git clean`、`git checkout .`、`git restore .`、`gh repo delete`、`sudo`、認証情報（`~/.ssh`・`~/.aws`・`~/.gnupg`・`~/.config/gcloud`・`~/.config/gh` など）と `.npmrc`・`.pypirc`・`~/.docker/config.json`・`.env` 系の読み書きを固く禁止（ガード）します。
+> - **前方一致の限界と一次防御線**: `deny` のルールはコマンド文字列の前方一致なので、書き方を変えるとすり抜けることがあります。ルール文書（[`hitl-policy.md`](../.agents/rules/hitl-policy.md)・[`workflow.md`](../.agents/rules/workflow.md)・[`minimal-security-guidelines.md`](../.agents/rules/minimal-security-guidelines.md)）の遵守が一次的な防御線です。
 > - ※`git`などエンジニア向け関連の記述が一部含まれているのは将来の拡張性を加味してです。
+
+> [!NOTE]
+> 上記設定例では、進捗管理ファイルや一時ファイル（`tasks/` 配下等）の更新のたびに承認ダイアログが出る煩雑さを防ぐため、`allow` にプロジェクト全体の `write_file` を含めています（ファイル変更の事前合意はチャット上の HITL ルールで担保します）。なお、ワークスペース内の編集は `auto`・`accept-edits` モードでは設定がなくても確認なしで許可されるため、システム側の差分確認を毎回出したい場合は `allow` からプロジェクト全体の `write_file` を外したうえで `default` モードで使うこと。
 
 > [!TIP]
 > **モデル選定指針 (Pro vs Flash の使い分け)**
@@ -266,13 +281,13 @@ APIキーの漏洩による予期せぬ課金トラブルを防止するため�
 | **`document-reviewer`** | 社内文書や企画書などのドラフトに対し、建設的・客観的なレビューを実施。 |
 | **`document-risk-review`** | 業務ドキュメントやマニュアル、自動化要件の抜け漏れ・考慮不足・リスクを検出。 |
 | **`domain-modeling`** | ドメイン用語や `CONTEXT.md`、ADR の整理・定義を支援し、プロジェクトの理解を整理。 |
-| **`explain-visually`** | 長大なドキュメントや設計を読み解き、Mermaid や HTML で視覚的に説明するスキル。 |
+| **`explain-visually`** | 長大なドキュメントや設計を読み解き、Mermaid や HTML で視覚的に説明するスキル（「`/explain-visually`」で手動起動）。 |
 | **`fundamental-rca`** | 不具合・ミス発生時に、論理的な根本原因分析（RCA）と再発防止策を立案。 |
 | **`git-workflow`** | ブランチ作成・コミット・PR作成などのGit操作を安全かつ標準化された手順で実行。 |
 | **`grill-with-docs`** | ドキュメントや設計書を根拠に、要件の曖昧さを掘り下げて確認する対話型レビュー支援。 |
 | **`grilling`** | 指示が曖昧な場合に、AIから鋭い逆質問を行い要件・方針の解像度を高める壁打ちスキル。 |
 | **`handover`** | 会話の区切りや作業中断時に、次回チャットに引き継ぐ `HANDOVER.md` を自動整理。 |
-| **`multi-persona-site-audit`** | 実サイトを複数のペルソナ視点で監査し、改善仮説と優先度付けを支援。 |
+| **`multi-persona-site-audit`** | 実サイトを複数のペルソナ視点で監査し、改善仮説と優先度付けを支援（「`/multi-persona-site-audit`」で手動起動）。 |
 | **`presentation-slider-creator`** | テキストやドキュメントから Marp 形式のプレゼンスライドを自動生成。 |
 
 ### (3) サブエージェント一覧 (`.agents/agents/`)
@@ -287,12 +302,23 @@ APIキーの漏洩による予期せぬ課金トラブルを防止するため�
 
 > [!NOTE]
 > **サブエージェント起動の仕様（公式仕様準拠・直接起動一本化）**
-> 各サブエージェント定義ファイル（`.agents/agents/*.md`）のフロントマターにおいて、公式仕様に準拠して `tools: [view_file, replace_file_content, ...]` と利用ツールを明示列挙することで、`invoke_subagent` の `TypeName`（例: `TypeName: "implementer-agent"`）で **直接起動** して必要なツールが正常に付与されます。旧来のオーバーソウルアプローチ（`self` へのプロンプト憑依）は廃止されました。詳細な経緯については [**サブエージェント認識およびツール制限の仕様と本プロジェクトの対応**](./subagent_discovery_issue.md) を参照してください。
+> 各サブエージェント定義ファイル（`.agents/agents/*.md`）のフロントマターにおいて、公式仕様に準拠して `tools: [view_file, grep_search, replace_file_content, ...]` と利用ツールを明示列挙することで、標準のサブエージェント起動ツール（`invoke_subagent`）でエージェント名（例: `implementer-agent`）を指定して **直接起動** し、必要なツールが正常に付与されます（`tools` に書いていないツールは使えません）。なお、`tools` に存在しないツール名やスペルミスを含めるとサブエージェントがハングする既知の問題があるため、ツール名は公式ドキュメント（[Subagents](https://antigravity.google/docs/subagents/)）で確認してください。旧来のオーバーソウルアプローチは廃止されました（過去経緯の記録は [**サブエージェント認識およびツール制限の仕様と本プロジェクトの対応**](./subagent_discovery_issue.md) を参照）。
 
 ## 6. 補足
 
+### 基本スラッシュコマンド・公式リファレンス
+スラッシュコマンドや `/config` の設定項目・選択肢は CLI のアップデートで随時変更されるため、最新の一覧と仕様は実機の `/help`（起動オプションは `agy --help`）および以下の公式ドキュメントを参照してください。
+
+- [CLI Reference（スラッシュコマンド・CLIフラグ・`settings.json` 設定キー一覧）](https://antigravity.google/docs/cli/reference)
+- [Agent Permissions & Security（権限ルール・実行モード・`toolPermission`）](https://antigravity.google/docs/permissions)
+- [Terminal Sandbox（サンドボックス設定）](https://antigravity.google/docs/sandbox)
+
+本ハーネスの運用でよく使う主なコマンドは以下のとおりです。
+- **セッション・文脈管理**: `/clear`（コンテキスト初期化・セッション切り替え）、`/rewind`（直前の変更・実行の取り消し）、`/btw`（メイン文脈を汚さない一時的な脇道質問）、`/fork`（履歴を引き継いだ別セッションへの分岐）
+- **権限・設定・タスク管理**: `/permissions`（`allow` / `ask` / `deny` ルールの対話管理）、`/config`（実行モード・サンドボックス・テレメトリ等の設定。実行モードは `Shift + Tab` でも切り替え可）、`/tasks`（バックグラウンドタスクの監視・停止）
+
 ### 6-a: フック（Hooks）の設定 / フック（Hooks）の概要
-フックとは、Antigravity CLI の実行ループ（モデルへのプロンプト送信前 `PreInvocation` など）の特定のタイミングで、自動的にカスタムスクリプトを呼び出す拡張機能です。コンテキスト圧縮時に最優先ルールを自動で動的再注入したり、会話ログからセッション切り替えを促す警告を出力するなど、高度な自律制御や品質担保を実現できます。
+フックとは、Antigravity CLI の実行ループ（モデルへのプロンプト送信前 `PreInvocation` など）の特定のタイミングで、自動的にカスタムスクリプトを呼び出す拡張機能です。コンテキスト圧縮時にコマンド実行・サブエージェント起動前の日本語事前説明指示を自動注入したり、会話ログからセッション切り替えを促す警告を出力するなど、安全な制御や記憶風化の防止を実現できます。
 
 #### 詳しい設定方法
 フックの登録手順、OSごとのコマンド指定（Mac: `python3` / Windows: `python`）、同梱スクリプトの詳細については、以下のガイドを参照してください。  
