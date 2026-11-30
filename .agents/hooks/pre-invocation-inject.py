@@ -1,10 +1,9 @@
 import sys
-import os
 import json
 from checkpoint_utils import detect_checkpoint, check_invocation_num
 
 
-# 「コマンド実行許可を求める前に『実行内容を日本語で説明する』ことと『強制的にルールファイルをコンテキストへ注入する』こと」を実現する予防層（PreInvocation フック： モデル呼び出し前に実行される）ファイル
+# 「コマンド実行許可を求める前に『実行内容を日本語で説明する』こと」を実現する予防層（PreInvocation フック： モデル呼び出し前に実行される）ファイル
 #
 # 【実装意図: 動的インジェクションによる「Lost in the middle」対策】
 # LLMには「Lost in the middle（中間情報の忘却現象）」という特性があり、長いコンテキストを処理する際、
@@ -36,27 +35,15 @@ def main():
     # PreInvocation フックは「毎回の思考・推論の直前」に発火するため、
     # 【コンテキストの自動圧縮が確認された場合のみ】ルールを注入し、以降のターンの不要な再読み込みによるコンテキストの圧迫を防ぐ
     if checkpoint_detected:
-        # スクリプト自身の配置場所を基準に絶対パスを取得する（CWDの影響を排除）
-        base_dir = os.path.dirname(os.path.abspath(__file__))
-        rule_path = os.path.join(base_dir, "..", "rules", "workflow.md")
-        content = "Workflow not found."
-        if os.path.exists(rule_path):
-            with open(rule_path, "r", encoding="utf-8") as f:
-                content = f.read()  # workflow.md の内容
-
-        # [HOOK INJECTION]: workflow.md の内容をAIに読ませる（Prompt Injection）
+        # [HOOK INJECTION]: 日本語での事前説明の指示だけを注入する（ルール本文は always_on のため毎ターン読み込まれている）
         inject_payload = {
             "injectSteps": [
                 {
-                    # `f"""..."""`のマルチライン文字列で記述すると、Pythonコード上のインデント（スペース）がそのままメッセージに含まれてしまって出力テキストに余計な空白が入ってしまうため、
-                    # 文字列の結合（括弧による暗黙的な結合）で、余計な空白が入らないように整形している
-                    "ephemeralMessage": (
+                    "systemMessage": {"systemMessage": (
                         "CRITICAL RULE: Before executing a command such as “run_command” or “invoke_subagent,” or before calling a subagent, "
                         "you MUST output a clear explanation of your intended action in Japanese text. "
-                        "Silent tool calls are strictly forbidden.\n"
-                        "And be sure to follow the rules (Workflow Rules) below.\n"
-                        f"[HOOK INJECTION] Workflow Rules:\n\n{content}"
-                    )
+                        "Silent tool calls are strictly forbidden."
+                    )}
                 }
             ]
         }
