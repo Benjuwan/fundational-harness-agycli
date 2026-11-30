@@ -30,7 +30,7 @@
 
 ## 2. 暗黙の制約と保護範囲
 - アクセス（読取・書込）禁止: `.env` 系（環境変数）、秘密鍵（`*.pem`, `id_rsa` 等）、`.git/`、`~/.gemini/antigravity-cli/settings.json`。読み取り・出力ともに禁止（詳細は `.agents/rules/minimal-security-guidelines.md` に準拠）。
-- 変更禁止（読取は可）: `GEMINI.md`、`.agents/` 配下の各種ファイル（rules／skills／agents）。
+- 変更禁止（読取は可）: `GEMINI.md`、`.agents/` 配下の各種ファイル（rules／skills／agents／hooks／hooks.json／mcp_config.json）。
 - 対象サイトの操作に関する安全制約は「3. あなたのペルソナと安全制約」に従うこと。
 - <今回のタスク固有の禁止事項（例: 特定ページ・特定機能への操作禁止）があれば追記>
 
