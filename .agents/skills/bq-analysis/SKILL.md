@@ -6,8 +6,6 @@ description: 自然言語の指示から BigQuery 用の SQL を自動構築し�
 ## bq-analysis (BigQuery × GA4 自然言語分析スキル) 概要
 ユーザーからの日本語指示を解析し、GA4（Google アナリティクス 4）の BigQuery エクスポートデータに対する安全で最適な SQL（Standard SQL）を生成・事前検証・実行・集計するスキルです。
 
-<instructions>
-
 ## ワークフロー (処理シーケンス)
 
 ### Step 1: 初期化・設定参照 ＆ バリデーション
@@ -116,5 +114,3 @@ description: 自然言語の指示から BigQuery 用の SQL を自動構築し�
 ## 参照ドキュメント
 - 詳細な GA4 スキーマ、`UNNEST` クエリ例、IAM 権限、Python 変換スクリプト詳細は [bq-analysis-reference.md](references/bq-analysis-reference.md) を参照してください。
 - 分析観点に迷った際にユーザーへ提示する参考プロンプト集は [insight-prompts.md](references/insight-prompts.md) を参照してください。
-
-</instructions>

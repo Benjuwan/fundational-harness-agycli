@@ -1,11 +1,9 @@
 ---
 name: multi-persona-site-audit
-description: Playwright系ツール（`playwright-mcp`）で既存の公開サイトを実際に操作し、複数ペルソナ視点で証拠接地型（事実ベース）のヒューリスティック監査を行い、優先度付きのサイト改善仮説を提供する監査・診断スキル。分析の詳細ゴールが未確定な段階でも使える「入口／とっかかり」ツール。「/multi-persona-site-audit」というコマンドが入力された場合や、「サイトを監査して」「サイトの診断をして」「ペルソナ視点でレビューして」「サイトの改善仮説を出して」などの指示があった場合に呼び出されます。
+description: Playwright系ツール（`playwright-mcp`）で既存の公開サイトを実際に操作し、複数ペルソナ視点で証拠接地型（事実ベース）のヒューリスティック監査を行い、優先度付きのサイト改善仮説を提供する監査・診断スキル。分析の詳細ゴールが未確定な段階でも使える「入口／とっかかり」ツール。「/multi-persona-site-audit」というコマンドが入力された場合に呼び出されます。
 ---
 
 # 多ペルソナ・サイト監査スキル (multi-persona-site-audit)
-
-<instructions>
 
 ## 1. スキルの目的とポジショニング
 
@@ -17,7 +15,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 ### これは何でないか（非目的）
 - ❌ 実ユーザーリサーチ（ユーザビリティテスト・アンケート）の代替ではない。
 - ❌ 「市場セグメントの気持ちシミュレータ」ではない。潜在層の感情・購買心理などの **定性推測は参考情報にとどめ、実データとして扱わない**。
-- LLMペルソナは実在ユーザーの模倣であり、**接地不能な定性推測には免責ラベルを付す**（2・[report-format.md](references/report-format.md) 参照）。
+- LLMペルソナは実在ユーザーの模倣であり、**接地不能な定性推測には免責ラベルを付す**（§2・[report-format.md](references/report-format.md) 参照）。
 
 ## 2. 中核思想: 証拠接地（事実ベース）
 
@@ -36,9 +34,9 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 |---|---|---|
 | 実行モデル | **ペルソナを逐次実行**（並列しない。常に1ペルソナのみがブラウザを操作） | Playwright は単一ブラウザセッションを共有するため、並列だと状態を奪い合って破綻する |
 | ブラウザ操作の実務 | **`playwright-mcp`（Playwright系ツール）へ委譲** | 本スキルは多ペルソナ監査のオーケストレーション層に徹する |
-| ペルソナ間の状態リセット | **各ペルソナ開始時にセッションをリセット**（Cookie/localStorage/ログイン/スクロール位置を持ち越さない）。具体手段（`browser_close` → `browser_navigate` 等）は [observation-protocol.md](references/observation-protocol.md) 2 参照 | 逐次で単一ブラウザを使い回すため、状態漏れを防ぐ |
+| ペルソナ間の状態リセット | **各ペルソナ開始時にセッションをリセット**（Cookie/localStorage/ログイン/スクロール位置を持ち越さない）。具体手段（`browser_close` → `browser_navigate` 等）は [observation-protocol.md](references/observation-protocol.md) §2 参照 | 逐次で単一ブラウザを使い回すため、状態漏れを防ぐ |
 | サブエージェント採用の目的 | **並列速度ではなく「視点の独立性」** | 各ペルソナを独立コンテキストで走らせ、他ペルソナの所感を見せないことでトライアンギュレーション（複数独立指摘＝高信頼）の前提を守る |
-| ペルソナ数 | **1回あたり 3〜6 体** | 過負荷防止。**サブエージェント起動数（3〜6）はメインのコンテキスト保護（13件ループ規約）の観点で安全圏**。1ペルソナ内のページ操作数は別途下段（ページ数上限行）および [persona-scenarios.md](references/persona-scenarios.md) 5 の上限に従う |
+| ペルソナ数 | **1回あたり 3〜6 体** | 過負荷防止。**サブエージェント起動数（3〜6）はメインのコンテキスト保護（13件ループ規約）の観点で安全圏**。1ペルソナ内のページ操作数は別途下段（ページ数上限行）および [persona-scenarios.md](references/persona-scenarios.md) §5 の上限に従う |
 | デバイス/ビューポート | **PC(1025px以上)／モバイル(599pxまで)を基本**、タブレットは必要時（`browser_resize` で検証） | 主要な閲覧文脈を最小コストで押さえる |
 | ページ数上限 | **1ペルソナあたり主要導線5〜8ページ程度** | 1ペルソナ内の総操作が多数（13件目安超）に及ぶ場合は、13件ループ規約に従い当該ペルソナの分割／セッション分割（New Chat）を提案 |
 | 認証必須サイト | **初版はスコープ外（公開ページのみ）**。将来拡張 | 認証時は `minimal-security-guidelines.md` 準拠でユーザー手動ログイン前提 |
@@ -49,7 +47,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 
 | 軸 | 内容（例） |
 |---|---|
-| (a) 専門家レンズ | サイトアナリスト／UX・UIデザイナー／フロントエンド品質（パフォーマンス・アクセシビリティ・SEO・セマンティクス）／アクセシビリティ特化（キーボード操作・フォーカス順序・ARIA・コントラスト等に絞った独立レンズ。詳細は [persona-scenarios.md](references/persona-scenarios.md) 1(a)） |
+| (a) 専門家レンズ | サイトアナリスト／UX・UIデザイナー／フロントエンド品質（パフォーマンス・アクセシビリティ・SEO・セマンティクス）／アクセシビリティ特化（キーボード操作・フォーカス順序・ARIA・コントラスト等に絞った独立レンズ。詳細は [persona-scenarios.md](references/persona-scenarios.md) §1(a)） |
 | (b) ユーザーセグメント | ファネル軸: 情報収集フェーズ（潜在層）／比較検討（顕在層）。難易度軸: 単純導線 vs 複雑導線 |
 | (c) デバイス文脈 | モバイル／タブレット／PC（`browser_resize` で切り替えて検証） |
 | (d) 競合ベンチ | 競合・同業サイトとの比較（独立軸） |
@@ -60,7 +58,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 - アクセシビリティ・ペルソナの接地点は **アクセシビリティツリー / ARIA属性 / コントラスト比 / キーボード操作可否 / フォーカス順序** といった機械的に検証できる事実に限定する（「スクリーンリーダー体験の感想」は推測扱い）。
 
 > [!IMPORTANT]
-> 4軸の **標準タスクシナリオ雛形**、ペルソナ選抜の考え方、競合ベンチ軸（4-4）の運用詳細は [persona-scenarios.md](references/persona-scenarios.md) に集約している。Phase0で判定したサイト種別に応じて、メインエージェントが雛形を微調整して各ペルソナへ渡す（**ハイブリッド方式**）。
+> 4軸の **標準タスクシナリオ雛形**、ペルソナ選抜の考え方、競合ベンチ軸（§4-4）の運用詳細は [persona-scenarios.md](references/persona-scenarios.md) に集約している。Phase0で判定したサイト種別に応じて、メインエージェントが雛形を微調整して各ペルソナへ渡す（**ハイブリッド方式**）。
 
 ## 5. 安全制約（絶対遵守）
 
@@ -78,7 +76,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 - メインエージェントが **サイト種別を自動推定**（EC／コーポレート／メディア／SaaS LP 等）→ ユーザーへ一言確認する。
 - 分析目的は **任意・デフォルトあり**（未指定なら「全体的な改善のとっかかり探索」）。
 - 起動するペルソナ（3〜6体）を **自動マッピング案として提示 → ユーザーが一言で承認/差し替え**（[persona-scenarios.md](references/persona-scenarios.md) の軸から選抜）。
-- 競合ベンチ軸を含む場合: 競合URL未指定なら **AIが演じる同業他社の役設定をユーザーへ確認**（4-4 / [persona-scenarios.md](references/persona-scenarios.md)）。
+- 競合ベンチ軸を含む場合: 競合URL未指定なら **AIが演じる同業他社の役設定をユーザーへ確認**（§4-4 / [persona-scenarios.md](references/persona-scenarios.md)）。
 - ※本スキルは"入口"用途のため、詳細ゴール・成功基準の事前定義は求めない。
 
 ---
@@ -87,7 +85,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 - ※Phase0 の承認ゲートでページ範囲を確定し、**1ペルソナで13操作超が見込まれる場合は起動前に範囲縮小またはセッション分割を合意しておく**（サブエージェント実行中の中断・多段確認を避ける）。
 
 ### Phase 1: 各ペルソナによるサイト操作（逐次）
-- 各ペルソナを **1体ずつ逐次起動**する（専用のサブエージェント型は無いため汎用的な組み込みサブエージェントを用いる。[`workflow.md`](../../rules/workflow.md) 準拠）。**常に1ペルソナのみがブラウザを操作** し、開始時にセッションをリセットする（`browser_close` 後の `browser_navigate <開始URL>` 等でセッションをリセット。具体手順は [observation-protocol.md](references/observation-protocol.md) 2）。
+- 各ペルソナを **1体ずつ逐次起動**する（専用のサブエージェント型は無いため汎用的な組み込みサブエージェントを用いる。[`workflow.md`](../../rules/workflow.md) 第2アプローチ準拠）。**常に1ペルソナのみがブラウザを操作** し、開始時にセッションをリセットする（`browser_close` 後の `browser_navigate <開始URL>` 等でセッションをリセット。具体手順は [observation-protocol.md](references/observation-protocol.md) §2）。
 - **タスクシナリオ＋観測プロトコル**（[observation-protocol.md](references/observation-protocol.md)）に従って操作し、**証拠（スクリーンショット / DOM / 操作手順 / 詰まった箇所）を持ち帰る**（"感想"でなく"証拠"）。
 - 各サブエージェントへ渡す指令書は [subagent-brief-template.md](references/subagent-brief-template.md) の雛形を用いる（ルール継承漏れ・文脈汚染の防止）。
 - 各サブエージェントは Artifact ログ（`tasks/tmp/[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`）に成果物・変更パス・スクリーンショット保存先を追記する。
@@ -99,7 +97,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 
 ### Phase 3: 第三者監査（qa-auditor）
 - サブエージェントでの各ペルソナの回答およびメインエージェントによる統合・ドラフト作成後、**必ず独立第三者の `qa-auditor` を用いて第三者チェックを実施**する。
-- 起動時は [`workflow.md`](../../rules/workflow.md) に則り、標準のサブエージェント起動ツールで直接起動（例：`TypeName: "qa-auditor"`）し、`handover` スキルで作成した `[対象プロジェクト名-]HANDOVER.md`（合格条件を記載）と、[`subagent-policy.md`](../../rules/subagent-policy.md) 3 に沿ったミッション・ブリーフ（レポートドラフト・タスク概要などの文脈）を Prompt 引数に構造化して渡して起動すること（[subagent-brief-template.md](references/subagent-brief-template.md) はペルソナ用の雛形のため用いない。自己流スクリプトでのプロンプト生成は行わない）。
+- 起動時は [`workflow.md`](../../rules/workflow.md) の第1アプローチ（既存サブエージェントの起動）に則り、標準のサブエージェント起動ツールで `qa-auditor` を指定し、`handover` スキルで作成した `[対象プロジェクト名-]HANDOVER.md`（合格条件を記載）と、[`subagent-policy.md`](../../rules/subagent-policy.md) §3 に沿ったミッション・ブリーフ（レポートドラフト・タスク概要などの文脈）を渡して起動すること（[subagent-brief-template.md](references/subagent-brief-template.md) はペルソナ用の雛形のため用いない。自己流スクリプトでのプロンプト生成は行わない）。
 - `qa-auditor` から「PASS」の判定を受けるまではユーザーへの完了報告（レポートの納品）を行わない。
 
 ### Phase 4: 提供（成果物）
@@ -109,7 +107,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
   - インパクト / 工数の目安
   - 推論注記（接地不能な要素を含む場合のみ「【推論】…（実データではない）」。無ければ「なし」）
   - 裏取り（トライアンギュレーション有無＝複数ペルソナの独立一致）
-- レポート末尾には **固定免責文**（[report-format.md](references/report-format.md) 3）を全体の安全網として必ず挿入する。
+- レポート末尾には **固定免責文**（[report-format.md](references/report-format.md) §3）を全体の安全網として必ず挿入する。
 - **最終的なレポートファイルおよび取得したすべての証拠（スクリーンショット等の参照キャプチャ画像）は、`tasks/[サイト名]-audit-report/` ディレクトリにまとめて格納**して納品する（一時ディレクトリでなく永続的な成果物ディレクトリとして扱う）。
 
 ## 7. プロジェクト規約の遵守事項
@@ -118,7 +116,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 - 成果物（スクリーンショット・レポート）は **`tasks/[サイト名]-audit-report/` 配下に格納し、レポート内の画像リンク切れを防ぐ**こと。ルートや他ディレクトリへの配置は禁止。
 - なお、[`workflow.md`](../../rules/workflow.md) では使い捨ての一時ファイルを `tasks/tmp/`、案件別の作業ファイルを `tasks/[プロジェクト名]/` に置く規約がある。本スキルの成果物は監査レポートとして永続的に残す性質上、案件別ディレクトリ `tasks/[サイト名]-audit-report/` へ格納する（作業後に削除する Artifact ログなどの一時ファイルは `tasks/tmp/` に置く）。
 - 各サブエージェントに **Artifact ログ（`tasks/tmp/[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`）を義務付け**（[subagent-brief-template.md](references/subagent-brief-template.md) に明記）。
-- タスク完了後は **不要になった一時ファイル（`[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`など）・サブエージェントをクリーンアップ**（削除前にユーザーへ対象提示 → y）。**成果物ディレクトリ（`tasks/[サイト名]-audit-report/`）自体やレポート・キャプチャ画像は削除せず残す**こと。破壊的操作は [`hitl-policy.md`](../../rules/hitl-policy.md) の認知的チェックポイントを遵守する。
+- タスク完了後は **不要になった一時ファイル（`[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`など）・サブエージェントをクリーンアップ**（削除前にユーザーへ対象提示 → y）。**成果物ディレクトリ（`tasks/[サイト名]-audit-report/`）自体やレポート・キャプチャ画像は削除せず残す**こと。破壊的操作は [`hitl-policy.md`](../../rules/hitl-policy.md) および [`workflow.md`](../../rules/workflow.md) §1 の事前承認ルールを遵守する。
 - 提供ツール（`playwright-mcp`）を活用し、**車輪の再発明（自己流スクリプト）を禁止**する。
 
 ## 8. 参照ドキュメント（references/）
@@ -127,5 +125,3 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 - **証拠接地の観測プロトコル（証拠の取り方・接地/非接地の線引き・免責ラベル基準）** … [references/observation-protocol.md](references/observation-protocol.md)
 - **固定レポートフォーマット・統合手順・固定免責文** … [references/report-format.md](references/report-format.md)
 - **各ペルソナ・サブエージェントへ渡すミッション・ブリーフ雛形** … [references/subagent-brief-template.md](references/subagent-brief-template.md)
-
-</instructions>
