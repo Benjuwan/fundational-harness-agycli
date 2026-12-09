@@ -23,11 +23,11 @@
 | 証拠 | 取得手段（MCPツール） |
 |---|---|
 | 画面の見た目・崩れ | `browser_take_screenshot(filename: "...", scale: "css")`（PC/モバイル両方）。要素単体は `target: "<ref>"` |
-| UI構造・要素の存在/ラベル | `browser_snapshot`（アクセシビリティツリー・refs付き）／`browser_find(query: "テキスト")` で該当ノード抽出 |
+| UI構造・要素の存在/ラベル | `browser_snapshot`（アクセシビリティツリー・refs付き）／`browser_find(text: "テキスト")` で該当ノード抽出 |
 | ビューポート切替・リサイズ | `browser_resize(width: 1440, height: 900)`（PC）／`browser_resize(width: 390, height: 844)`（モバイル）<br>※後述の「リサイズ処理の検知・反映プロトコル」を必ず遵守すること |
 | 遷移・操作フロー | `browser_navigate(url: "...")` / `browser_click(target: "<ref>")` / `browser_press_key` / スクロール等。各ステップのスナップショット/SSを記録 |
 | コンソールエラー | `browser_console_messages(level: "warning")` または `level: "error"` |
-| ネットワーク（重いリソース・失敗） | `browser_network_requests(static: true)` / `browser_network_request(request_id: ...)` |
+| ネットワーク（重いリソース・失敗） | `browser_network_requests(static: true)` / `browser_network_request(index: ...)` |
 | 属性（id/class/data-*/alt/aria） | `browser_evaluate(function: "() => document.querySelector('...').getAttribute('alt')")` 等（snapshotに出ない詳細属性の確認） |
 | メタ情報（title/description/OGP） | `browser_evaluate(function: "() => ({ title: document.title, ogTitle: document.querySelector('meta[property=\"og:title\"]')?.content })")` |
 | コントラスト比 | `browser_evaluate` で対象要素の前景色・背景色（`getComputedStyle`）を取得し、WCAG のコントラスト比計算式で算出する（`browser_evaluate` 経由の算出を標準手段とする＝これは車輪の再発明にあたらない正規手段） |
