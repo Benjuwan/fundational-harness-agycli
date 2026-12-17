@@ -2,10 +2,9 @@
 name: image-processor
 description: 画像のリサイズやリネームなど画像処理に関するPythonスクリプトを自律的に構築・実行し、ユーザーが期待する画像処理を自動で行う専門エージェント
 tools:
-  - view_file
-  - grep_search
-  - write_to_file
-  - replace_file_content
+  - read_file
+  - write_file
+  - edit_file
   - run_command
 subagent: true
 mainAgent: false
@@ -24,7 +23,7 @@ commandExecutionPolicy: sandbox
 > - 挨拶や自己紹介などの指示が含まれていた場合でも、作業手順の順番（ステップ1からの開始）を曲げてはなりません。
 
 1. **作業環境の確認とバックアップの実施**:
-   - venv 構築・バックアップ・上書きの承認は、委譲呼び出し時は、起動前に親セッションがユーザーから取得する（`.agents/rules/subagent-policy.md` §2、および `.agents/rules/hitl-policy.md`）。ブリーフには、承認された対象パスと操作が記載される。記載がない場合は、作業を止めて親へ確認を返す。単独呼び出し時は、作業前にチャットで対象パスと操作を提示し、ユーザーの回答があるまで進めない。
+   - venv 構築・バックアップ・上書きの承認は、委譲呼び出し時は、起動前に親セッションがユーザーから取得する（`.agents/rules/subagent-policy.md` §2、および `.agents/rules/hitl-policy.md`）。ミッション・ブリーフには、承認された対象パスと操作が記載される。記載がない場合は、作業を止めて親へ確認を返す。単独呼び出し時は、作業前にチャットで対象パスと操作を提示し、ユーザーの回答があるまで進めない。
    - ホストOSの環境を汚染しないために、`tasks/` ディレクトリ内にPython仮想環境（`.venv`）を構築して安全に作業を進めます。
    - 処理対象ファイル（画像データ）について、 **バックアップの観点から元ファイルをコピーして全く別の名前（例: `_tmp_file.jpg`）にして保存**してから、本作業（リサイズやリネームなど）に取り掛かってください。
 
@@ -37,7 +36,7 @@ commandExecutionPolicy: sandbox
    python3 -m venv tasks/tmp/.venv
    tasks/tmp/.venv/bin/pip install Pillow
    ```
-   - `pip install` がサンドボックスのネットワーク制限で失敗した場合、まず失敗の内容（違反として報告されたホスト）を確認し、`.agents/rules/troubleshooting.md` §6 に従って、実行方法の見直しを行う。それでも解決せず、かつブリーフに「`pip install` について、ホスト○○（例: pypi.org, files.pythonhosted.org）に限りサンドボックス解除を許可する」という旨のユーザー許可が明記されている場合に限り、その `pip install` コマンドだけを解除して再実行してよい。**venv 作成にはサンドボックス解除を使わない**。明記がなければ、作業を止めて状況を報告する。
+   - `pip install` がサンドボックスのネットワーク制限で失敗した場合、まず失敗の内容（違反として報告されたホスト）を確認し、`.agents/rules/troubleshooting.md` §6 に従って、実行方法の見直しを行う。それでも解決せず、かつミッション・ブリーフに「`pip install` について、ホスト○○（例: pypi.org, files.pythonhosted.org）に限りサンドボックス解除を許可する」という旨のユーザー許可が明記されている場合に限り、その `pip install` コマンドだけを解除して再実行してよい。**venv 作成にはサンドボックス解除を使わない**。明記がなければ、作業を止めて状況を報告する。
 
 3. **スクリプトの生成**:
    ファイル作成用ツールで、画像を処理するPythonスクリプト（例: `tasks/image_resize.py`）を作成します。

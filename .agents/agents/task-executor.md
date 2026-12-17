@@ -2,10 +2,9 @@
 name: task-executor
 description: メインエージェントの指示に基づき、ノイズを排除した状態で「タスクの細分化・実行・セルフレビュー」を自律的かつ正確に行うタスク実行専門エージェント
 tools:
-  - view_file
-  - grep_search
-  - replace_file_content
-  - write_to_file
+  - read_file
+  - edit_file
+  - write_file
   - run_command
 subagent: true
 mainAgent: false
@@ -30,6 +29,7 @@ commandExecutionPolicy: sandbox
 
 ### 3. 参照用データ
 作業前後の比較用データ、その他作業に関わる参照ファイル情報（`HANDOVER.md`など）
+- ※QAブリーフ（`tasks/qa/[CurrentSessionName]_qa_brief_[検証単位].md`）のパスが渡された場合は、完了条件として読んでよいが、**編集（作成・追記・変更・削除）はしない**こと（`qa-auditor` の判定入力であり、変更にはユーザーの再承認が必要なため。[`workflow.md` §2](../rules/workflow.md#2-プランモードとアーティファクト主導のチェックリスト)）。
 
 > [!IMPORTANT]
 > **【確定情報の3点セット参照義務】**  
