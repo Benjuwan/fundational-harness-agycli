@@ -52,7 +52,7 @@ Antigravity CLI には **2つの異なるサブエージェント設定体系** 
 
 | 設定方式 | 用途 | ツール権限の指定方法 |
 | :-- | :-- | :-- |
-| **静的定義（`.md` フロントマター）** | `.agents/agents/<name>.md` に記述する永続的な定義 | **`tools: [view_file, run_command, ...]`**<br>（個別ツール名の `string[]` 型で明示列挙） |
+| **静的定義（`.md` フロントマター）** | `.agents/agents/<name>.md` に記述する永続的な定義 | **`tools: [read_file, run_command, ...]`**<br>（個別ツール名の `string[]` 型で明示列挙） |
 | **動的定義（`define_subagent` ツール）** | セッション中に一時的に作成する定義 | **`enable_write_tools: true`**<br>（`boolean` 型のカテゴリフラグ） |
 
 **本プロジェクトの `.md` ファイルは、動的定義（`define_subagent`）用のキー名を静的定義（`.md`）のフロントマターに記述していた。**
@@ -75,15 +75,18 @@ max_turns: 30                  # ← 公式仕様に存在しないキー
 name: implementer-agent
 description: メインエージェントの指示に基づき実装を行う専門エージェント
 tools:
-  - view_file
-  - replace_file_content
-  - write_to_file
+  - read_file
+  - edit_file
+  - write_file
   - run_command
 subagent: true
 model: inherit
 commandExecutionPolicy: sandbox
 ---
 ```
+
+> [!NOTE]
+> 上記の「正しい記述」のツール名は現行名に更新している。調査時点（2026-09-23）の名前は `view_file`・`replace_file_content`・`write_to_file` で、その後 `view_file` → `read_file`、`write_to_file` → `write_file`、`replace_file_content` → `edit_file` に改名された（出典: 公式 Hooks ページにおける旧名3つ・現行名3つの併記と各ツールの役割からの対応付け）。
 
 パーサーは認識しないキー（`enable_write_tools` 等）を無視し、`tools` のデフォルト値 `[]`（空配列）を適用する。結果として「ツールが一切付与されない」状態が発生していた。
 
@@ -161,6 +164,7 @@ commandExecutionPolicy: sandbox
 ### 6-1. フロントマター修正時の注意
 - **`tools` に指定するツール名は正確に記述すること**（Known Issue: スペルミスでハングする）
 - 公式例に確認できるツール名: `view_file`, `replace_file_content`, `write_to_file`, `run_command`, `grep_search`
+  - ※その後、`view_file` → `read_file`、`write_to_file` → `write_file`、`replace_file_content` → `edit_file` に改名された（出典: 公式 Hooks ページにおける旧名3つ・現行名3つの併記と各ツールの役割からの対応付け）。`grep_search` は CHANGELOG `1.2.7`（`agy changelog` で確認可）では「既定のツールセットから外れたが、`tools` に明示すれば引き続き使える」と記載されているものの、`1.5.32` 実機では `tools` に明示してもハングはしないが付与されないことを確認済み。
 - MCP ツール（Playwright 等）は `tools` ではなく `mcpServers` キーで設定が必要な可能性がある（要検証）
 - `skills` キーでスキルの依存を明示指定する必要がある（例: `skills: [skills/modern-web-guidance]`）
 

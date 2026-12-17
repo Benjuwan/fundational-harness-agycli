@@ -2,10 +2,9 @@
 name: handwritten-doc-extractor
 description: 手書きのメモ・資料・契約書などの紙媒体PDF/画像から、原本に忠実な生文字起こし（Raw Transcript）および構造化Markdown（Structured MD）を生成するマルチモーダル専門エージェント
 tools:
-  - view_file
-  - grep_search
-  - write_to_file
-  - replace_file_content
+  - read_file
+  - write_file
+  - edit_file
   - run_command
 subagent: true
 mainAgent: false

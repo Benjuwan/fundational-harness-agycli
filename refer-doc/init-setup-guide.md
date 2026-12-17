@@ -302,7 +302,9 @@ APIキーの漏洩による予期せぬ課金トラブルを防止するため�
 
 > [!NOTE]
 > **サブエージェント起動の仕様（公式仕様準拠・直接起動一本化）**
-> 各サブエージェント定義ファイル（`.agents/agents/*.md`）のフロントマターにおいて、公式仕様に準拠して `tools: [view_file, grep_search, replace_file_content, ...]` と利用ツールを明示列挙することで、標準のサブエージェント起動ツール（`invoke_subagent`）でエージェント名（例: `implementer-agent`）を指定して **直接起動** し、必要なツールが正常に付与されます（`tools` に書いていないツールは使えません）。なお、`tools` に存在しないツール名やスペルミスを含めるとサブエージェントがハングする既知の問題があるため、ツール名は公式ドキュメント（[Subagents](https://antigravity.google/docs/subagents/)）で確認してください。旧来のオーバーソウルアプローチは廃止されました（過去経緯の記録は [**サブエージェント認識およびツール制限の仕様と本プロジェクトの対応**](./subagent_discovery_issue.md) を参照）。
+> 各サブエージェント定義ファイル（`.agents/agents/*.md`）のフロントマターにおいて、公式仕様に準拠して `tools: [read_file, edit_file, write_file, run_command, ...]` と利用ツールを明示列挙することで、標準のサブエージェント起動ツール（`invoke_subagent`）でエージェント名（例: `implementer-agent`）を指定して **直接起動** し、必要なツールが正常に付与されます。`tools` を省略したときの既定値は公式資料で記載が分かれており（Subagents は空、Build plugins は全ツール）、`tools` を書いても既定のツール（`send_message` など）が自動で付く場合があります（`excludeDefaultComponents` が `false` のとき）。なお、`tools` に存在しないツール名やスペルミスを含めるとサブエージェントがハングする既知の問題があるため、ツール名は公式ドキュメント（[Subagents](https://antigravity.google/docs/subagents/)）で確認してください。旧来のオーバーソウルアプローチは廃止されました（過去経緯の記録は [**サブエージェント認識およびツール制限の仕様と本プロジェクトの対応**](./subagent_discovery_issue.md) を参照）。
+
+- 検証役の `qa-auditor` は、フロントマターで `model: pro` に固定しています。フロントマターの `model` や `invoke_subagent` の `Model` 引数で指定できるのはモデルティア（`inherit`・`flash_lite`・`flash`・`pro`）のみで具体的なモデル名は指定できず、監査品質維持のため下位ティアへの格下げも行わないため、メインエージェントも Pro 系のモデルで動かすと検証役と同じティアになり、モデルの分離は成立しません。このリスクを織り込んだうえで、検証役を Pro 固定とする判断をしています（運用の規定は [`workflow.md`](../.agents/rules/workflow.md#4-メインエージェントによる自己検証の禁止) §4 の「モデル指定」）。
 
 ## 6. 補足
 

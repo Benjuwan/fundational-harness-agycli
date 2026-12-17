@@ -60,7 +60,7 @@ git checkout -b <type>/<issue番号>-<説明>
 ```
 
 ## 2. コミットメッセージ規約
-- [Conventional Commits](https://www.conventionalcommits.org/) に準拠する
+- Conventional Commits に準拠する
 
 ### フォーマット
 <type>(<scope>): <subject>
