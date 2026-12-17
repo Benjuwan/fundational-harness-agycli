@@ -83,6 +83,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 
 **【承認ゲート】** ペルソナ選抜案とページ範囲を提示し、Phase1（サブエージェント逐次起動）へ移行してよいか y/n で確認する。
 - ※Phase0 の承認ゲートでページ範囲を確定し、**1ペルソナで13操作超が見込まれる場合は起動前に範囲縮小またはセッション分割を合意しておく**（サブエージェント実行中の中断・多段確認を避ける）。
+- ※承認直後に、メインエージェントが Phase3 の `qa-auditor` 用の QAブリーフ（`tasks/qa/[CurrentSessionName]_qa_brief_[サイト名]-audit.md`。[`workflow.md`](../../rules/workflow.md) §2・§4）を作成する。合格条件には本スキルと references に固定された判定基準（[report-format.md](references/report-format.md) の固定フォーマット・固定免責文、[observation-protocol.md](references/observation-protocol.md) の証拠接地の基準など）を転記する。本スキルで保存先が規定されている証拠（スクリーンショット等）の格納先 `tasks/[サイト名]-audit-report/` は git 管理外の対象として、この作成時点で QAブリーフの「監査対象」に列挙する。Phase2 で確定するレポートドラフトの保存先は、QAブリーフの追補部へ追記日時と理由を併記して記録する。
 
 ### Phase 1: 各ペルソナによるサイト操作（逐次）
 - 各ペルソナを **1体ずつ逐次起動**する（専用のサブエージェント型は無いため汎用的な組み込みサブエージェントを用いる。[`workflow.md`](../../rules/workflow.md) 第2アプローチ準拠）。**常に1ペルソナのみがブラウザを操作** し、開始時にセッションをリセットする（`browser_close` 後の `browser_navigate <開始URL>` 等でセッションをリセット。具体手順は [observation-protocol.md](references/observation-protocol.md) §2）。
@@ -97,7 +98,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 
 ### Phase 3: 第三者監査（qa-auditor）
 - サブエージェントでの各ペルソナの回答およびメインエージェントによる統合・ドラフト作成後、**必ず独立第三者の `qa-auditor` を用いて第三者チェックを実施**する。
-- 起動時は [`workflow.md`](../../rules/workflow.md) の第1アプローチ（既存サブエージェントの起動）に則り、標準のサブエージェント起動ツールで `qa-auditor` を指定し、`handover` スキルで作成した `[対象プロジェクト名-]HANDOVER.md`（合格条件を記載）と、[`subagent-policy.md`](../../rules/subagent-policy.md) §3 に沿ったミッション・ブリーフ（レポートドラフト・タスク概要などの文脈）を渡して起動すること（[subagent-brief-template.md](references/subagent-brief-template.md) はペルソナ用の雛形のため用いない。自己流スクリプトでのプロンプト生成は行わない）。
+- 起動時は [`workflow.md`](../../rules/workflow.md) の第1アプローチ（既存サブエージェントの起動）に則り、標準のサブエージェント起動ツールで `qa-auditor` を指定し、Phase0 の承認直後に作成した QAブリーフ（合格条件と証拠の格納先を記載し、追補部にレポートドラフトの保存先を記録したもの）のパスを渡して起動すること（[`subagent-policy.md`](../../rules/subagent-policy.md) §6。[subagent-brief-template.md](references/subagent-brief-template.md) はペルソナ用の雛形のため用いない。自己流スクリプトでのプロンプト生成は行わない）。
 - `qa-auditor` から「PASS」の判定を受けるまではユーザーへの完了報告（レポートの納品）を行わない。
 
 ### Phase 4: 提供（成果物）
@@ -116,7 +117,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 - 成果物（スクリーンショット・レポート）は **`tasks/[サイト名]-audit-report/` 配下に格納し、レポート内の画像リンク切れを防ぐ**こと。ルートや他ディレクトリへの配置は禁止。
 - なお、[`workflow.md`](../../rules/workflow.md) では使い捨ての一時ファイルを `tasks/tmp/`、案件別の作業ファイルを `tasks/[プロジェクト名]/` に置く規約がある。本スキルの成果物は監査レポートとして永続的に残す性質上、案件別ディレクトリ `tasks/[サイト名]-audit-report/` へ格納する（作業後に削除する Artifact ログなどの一時ファイルは `tasks/tmp/` に置く）。
 - 各サブエージェントに **Artifact ログ（`tasks/tmp/[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`）を義務付け**（[subagent-brief-template.md](references/subagent-brief-template.md) に明記）。
-- タスク完了後は **不要になった一時ファイル（`[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`など）・サブエージェントをクリーンアップ**（削除前にユーザーへ対象提示 → y）。**成果物ディレクトリ（`tasks/[サイト名]-audit-report/`）自体やレポート・キャプチャ画像は削除せず残す**こと。破壊的操作は [`hitl-policy.md`](../../rules/hitl-policy.md) および [`workflow.md`](../../rules/workflow.md) §1 の事前承認ルールを遵守する。
+- タスク完了後は **不要になった一時ファイル（`[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`、QAブリーフ〔`tasks/qa/` 配下。既定で削除し、保管したい場合はユーザーが選択〕など）・サブエージェントをクリーンアップ**（削除前にユーザーへ対象提示 → y）。**成果物ディレクトリ（`tasks/[サイト名]-audit-report/`）自体やレポート・キャプチャ画像は削除せず残す**こと。破壊的操作は [`hitl-policy.md`](../../rules/hitl-policy.md) および [`workflow.md`](../../rules/workflow.md) §1 の事前承認ルールを遵守する。
 - 提供ツール（`playwright-mcp`）を活用し、**車輪の再発明（自己流スクリプト）を禁止**する。
 
 ## 8. 参照ドキュメント（references/）
