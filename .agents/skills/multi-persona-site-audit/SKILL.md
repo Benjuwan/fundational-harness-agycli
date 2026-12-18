@@ -98,7 +98,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 
 ### Phase 3: 第三者監査（qa-auditor）
 - サブエージェントでの各ペルソナの回答およびメインエージェントによる統合・ドラフト作成後、**必ず独立第三者の `qa-auditor` を用いて第三者チェックを実施**する。
-- 起動時は [`workflow.md`](../../rules/workflow.md) の第1アプローチ（既存サブエージェントの起動）に則り、標準のサブエージェント起動ツールで `qa-auditor` を指定し、Phase0 の承認直後に作成した QAブリーフ（合格条件と証拠の格納先を記載し、追補部にレポートドラフトの保存先を記録したもの）のパスを渡して起動すること（[`subagent-policy.md`](../../rules/subagent-policy.md) §6。[subagent-brief-template.md](references/subagent-brief-template.md) はペルソナ用の雛形のため用いない。自己流スクリプトでのプロンプト生成は行わない）。
+- 起動時は [`workflow.md`](../../rules/workflow.md) の第1アプローチ（既存サブエージェントの起動）に則り、標準のサブエージェント起動ツールで `qa-auditor` を指定し、Phase0 の承認直後に作成した QAブリーフのパスを渡して起動すること（[`subagent-policy.md`](../../rules/subagent-policy.md) §6。[subagent-brief-template.md](references/subagent-brief-template.md) はペルソナ用の雛形のため用いない。自己流スクリプトでのプロンプト生成は行わない）。
 - `qa-auditor` から「PASS」の判定を受けるまではユーザーへの完了報告（レポートの納品）を行わない。
 
 ### Phase 4: 提供（成果物）
@@ -117,7 +117,7 @@ description: Playwright系ツール（`playwright-mcp`）で既存の公開サ�
 - 成果物（スクリーンショット・レポート）は **`tasks/[サイト名]-audit-report/` 配下に格納し、レポート内の画像リンク切れを防ぐ**こと。ルートや他ディレクトリへの配置は禁止。
 - なお、[`workflow.md`](../../rules/workflow.md) では使い捨ての一時ファイルを `tasks/tmp/`、案件別の作業ファイルを `tasks/[プロジェクト名]/` に置く規約がある。本スキルの成果物は監査レポートとして永続的に残す性質上、案件別ディレクトリ `tasks/[サイト名]-audit-report/` へ格納する（作業後に削除する Artifact ログなどの一時ファイルは `tasks/tmp/` に置く）。
 - 各サブエージェントに **Artifact ログ（`tasks/tmp/[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`）を義務付け**（[subagent-brief-template.md](references/subagent-brief-template.md) に明記）。
-- タスク完了後は **不要になった一時ファイル（`[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`、QAブリーフ〔`tasks/qa/` 配下。既定で削除し、保管したい場合はユーザーが選択〕など）・サブエージェントをクリーンアップ**（削除前にユーザーへ対象提示 → y）。**成果物ディレクトリ（`tasks/[サイト名]-audit-report/`）自体やレポート・キャプチャ画像は削除せず残す**こと。破壊的操作は [`hitl-policy.md`](../../rules/hitl-policy.md) および [`workflow.md`](../../rules/workflow.md) §1 の事前承認ルールを遵守する。
+- タスク完了後は **不要になった一時ファイル（`[CurrentSessionName]_[SubagentName]_ARTIFACTS.md`、QAブリーフ〔`tasks/qa/` 配下〕など）・サブエージェントをクリーンアップ**（削除前にユーザーへ対象提示 → y）。**成果物ディレクトリ（`tasks/[サイト名]-audit-report/`）自体やレポート・キャプチャ画像は削除せず残す**こと。破壊的操作は [`hitl-policy.md`](../../rules/hitl-policy.md) および [`workflow.md`](../../rules/workflow.md) §1 の事前承認ルールを遵守する。
 - 提供ツール（`playwright-mcp`）を活用し、**車輪の再発明（自己流スクリプト）を禁止**する。
 
 ## 8. 参照ドキュメント（references/）
