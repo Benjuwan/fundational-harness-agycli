@@ -113,6 +113,11 @@ commandExecutionPolicy: sandbox
 > [!WARNING]
 > **Known Issue（公式記載）**: `tools` リストに存在しないツール名やスペルミスを含めると、サブエージェントのプロセスがハングする不具合が報告されている。ツール名は正確に指定すること。
 
+#### 補足：追加調査で確認された実機・一次情報仕様（`v1.6.0` 時点）
+- **`invoke_subagent` の `Model` 引数と `flash_lite` ティア**: 公開ドキュメントのフロントマター表は `inherit`・`flash`・`pro` の3ティア表記で `invoke_subagent` の引数一覧表は未掲載だが、実機（`v1.6.0`）の `invoke_subagent` ツール宣言スキーマおよびビルトイン `run-workflow` スキルでは `Model` 引数に `inherit`・`flash_lite`・`flash`・`pro` の4ティアが定義されている（いずれもティア指定のみで具体的なモデル名は指定不可。CHANGELOG `1.5.30` にあるカスタムモデルの記述は `GEMINI_API_KEY` 直接セッション時の挙動）。また全サブエージェント共通の既定モデルを一括変更する設定キーはない。
+- **`excludeDefaultComponents` と書き込みツールの制限**: 現行の公式フロントマター仕様には `excludeDefaultComponents`（`boolean`、既定 `false`）があり、`false` の間は既定システムプロンプトや `send_message` 等の既定ツールが自動付与されるが、`write_file`・`edit_file` 等の書き込みツールは `tools` に明示しない限り付与されない。
+- **サブエージェントへのルール自動注入**: ワークスペースの `GEMINI.md`（および `AGENTS.md`）と `trigger: always_on` のルールは、サブエージェント起動時にも自動でコンテキストへ注入される。
+
 ---
 
 ## 4. オーバーソウル廃止と直接起動一本化に至った経緯
@@ -164,7 +169,7 @@ commandExecutionPolicy: sandbox
 ### 6-1. フロントマター修正時の注意
 - **`tools` に指定するツール名は正確に記述すること**（Known Issue: スペルミスでハングする）
 - 公式例に確認できるツール名: `view_file`, `replace_file_content`, `write_to_file`, `run_command`, `grep_search`
-  - ※その後、`view_file` → `read_file`、`write_to_file` → `write_file`、`replace_file_content` → `edit_file` に改名された（出典: 公式 Hooks ページにおける旧名3つ・現行名3つの併記と各ツールの役割からの対応付け）。`grep_search` は CHANGELOG `1.2.7`（`agy changelog` で確認可）では「既定のツールセットから外れたが、`tools` に明示すれば引き続き使える」と記載されているものの、`1.5.32` 実機では `tools` に明示してもハングはしないが付与されないことを確認済み。
+  - ※ファイル操作3ツールの現行名への改名は[§3-2 の注記](#3-2-発見された事実)を参照。`grep_search` は CHANGELOG `1.2.7`（`agy changelog` で確認可）では「既定のツールセットから外れたが、`tools` に明示すれば引き続き使える」と記載されているものの、`1.5.32` 実機では `tools` に明示してもハングはしないが付与されないことを確認済み。
 - MCP ツール（Playwright 等）は `tools` ではなく `mcpServers` キーで設定が必要な可能性がある（要検証）
 - `skills` キーでスキルの依存を明示指定する必要がある（例: `skills: [skills/modern-web-guidance]`）
 

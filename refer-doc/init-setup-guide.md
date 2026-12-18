@@ -142,7 +142,7 @@ AIによる不必要なコマンド実行や取り返しのつかないファイ
 
 > [!IMPORTANT]
 > **権限設定 (`permissions`) の考え方・注意事項**
-> - **照合の仕組み**: `command(...)` は語単位の前方一致（`regex:` を付けると正規表現）、`read_file(...)`・`write_file(...)` はパスの前方一致です。優先順位は `deny` ＞ `ask` ＞ `allow` です。
+> - **照合の仕組み**: `command(...)` は語単位の前方一致（`regex:` を付けると正規表現）、`read_file(...)`・`write_file(...)` は指定したフォルダとその配下のファイル・サブフォルダすべてに適用されます（サンドボックス有効時は絶対パスまたは `*` を指定。`write_file` を許可すると、同じパスの読み取り `read_file` も自動的に許可されます）。優先順位は `deny` ＞ `ask` ＞ `allow` です。
 > - **`allow`**: MCP（`context7`・`playwright`）、参照系の `git`、`npm test`・`npm run`、プロジェクトの読み取り・書き込み。**`command` の `allow` に一致するコマンドは、サンドボックスの内外を問わず承認なしで実行されます。**
 > - **`ask`**: 削除系（`rm`・`rmdir` と Windows の `Remove-Item`・`del`・`rd`）、`git worktree`・`git rebase`・`git restore` などの取り消しにくい `git` 操作、外部へ公開される PR の作成・マージ（`gh pr create` / `gh pr merge`）。必ず承認を求めます（`toolPermission: proceed-in-sandbox` ではサンドボックス内のコマンドが確認なしで実行されうるため、`ask` に入れておくことで確実に承認を挟めます）。
 > - **`deny`**: 強制削除（`rm -rf` など7つの書き方）、`git push`、`git reset --hard`、`git clean`、`git checkout .`、`git restore .`、`gh repo delete`、`sudo`、認証情報（`~/.ssh`・`~/.aws`・`~/.gnupg`・`~/.config/gcloud`・`~/.config/gh` など）と `.npmrc`・`.pypirc`・`~/.docker/config.json`・`.env` 系の読み書きを固く禁止（ガード）します。
@@ -150,7 +150,8 @@ AIによる不必要なコマンド実行や取り返しのつかないファイ
 > - ※`git`などエンジニア向け関連の記述が一部含まれているのは将来の拡張性を加味してです。
 
 > [!NOTE]
-> 上記設定例では、進捗管理ファイルや一時ファイル（`tasks/` 配下等）の更新のたびに承認ダイアログが出る煩雑さを防ぐため、`allow` にプロジェクト全体の `write_file` を含めています（ファイル変更の事前合意はチャット上の HITL ルールで担保します）。なお、ワークスペース内の編集は `auto`・`accept-edits` モードでは設定がなくても確認なしで許可されるため、システム側の差分確認を毎回出したい場合は `allow` からプロジェクト全体の `write_file` を外したうえで `default` モードで使うこと。
+> 本ハーネスは HITL（事前承認）寄りに設計しています。安全面への配慮に加え、AI の自律行動による小さなズレが積み重なって大きな手戻りになるリスクを避けるためです。一方で、承認の手間（運用ストレス）とのバランスも取る必要があります。  
+> 上記設定例では、進捗管理ファイルや一時ファイル（`tasks/` 配下等）の更新のたびに承認ダイアログが出る煩雑さを防ぐため、`allow` にプロジェクト全体の `write_file` を含めています（ファイル変更の事前合意はチャット上の HITL ルールで担保します）。なお、ワークスペース内の通常の編集は `auto`・`accept-edits` モードでは設定がなくても確認なしで許可されますが（機密・設定ファイル〔`.env`・`.git`・`.vscode`・`hooks.json`・`mcp_config.json` 等〕の保護対象パスは除く）、システム側の変更確認（差分確認）を毎回出したい場合は `allow` からプロジェクト全体の `write_file` を外したうえで `default` モードで使ってください。
 
 > [!TIP]
 > **モデル選定指針 (Pro vs Flash の使い分け)**
@@ -304,7 +305,7 @@ APIキーの漏洩による予期せぬ課金トラブルを防止するため�
 > **サブエージェント起動の仕様（公式仕様準拠・直接起動一本化）**
 > 各サブエージェント定義ファイル（`.agents/agents/*.md`）のフロントマターにおいて、公式仕様に準拠して `tools: [read_file, edit_file, write_file, run_command, ...]` と利用ツールを明示列挙することで、標準のサブエージェント起動ツール（`invoke_subagent`）でエージェント名（例: `implementer-agent`）を指定して **直接起動** し、必要なツールが正常に付与されます。`tools` を省略したときの既定値は公式資料で記載が分かれており（Subagents は空、Build plugins は全ツール）、`tools` を書いても既定のツール（`send_message` など）が自動で付く場合があります（`excludeDefaultComponents` が `false` のとき）。なお、`tools` に存在しないツール名やスペルミスを含めるとサブエージェントがハングする既知の問題があるため、ツール名は公式ドキュメント（[Subagents](https://antigravity.google/docs/subagents/)）で確認してください。旧来のオーバーソウルアプローチは廃止されました（過去経緯の記録は [**サブエージェント認識およびツール制限の仕様と本プロジェクトの対応**](./subagent_discovery_issue.md) を参照）。
 
-- 検証役の `qa-auditor` は、フロントマターで `model: pro` に固定しています。フロントマターの `model` や `invoke_subagent` の `Model` 引数で指定できるのはモデルティア（`inherit`・`flash_lite`・`flash`・`pro`）のみで具体的なモデル名は指定できず、監査品質維持のため下位ティアへの格下げも行わないため、メインエージェントも Pro 系のモデルで動かすと検証役と同じティアになり、モデルの分離は成立しません。このリスクを織り込んだうえで、検証役を Pro 固定とする判断をしています（運用の規定は [`workflow.md`](../.agents/rules/workflow.md#4-メインエージェントによる自己検証の禁止) §4 の「モデル指定」）。
+- 検証役の `qa-auditor` は、フロントマターで `model: pro` に固定しています。フロントマターの `model` や `invoke_subagent` の `Model` 引数で指定できるのはモデルティア（`inherit`・`flash`・`pro`、`invoke_subagent` の `Model` 引数は `flash_lite` も可）のみで具体的なモデル名は指定できず、監査品質維持のため下位ティアへの格下げも行わないため、メインエージェントも Pro 系のモデルで動かすと検証役と同じティアになり、モデルの分離は成立しません。このリスクを織り込んだうえで、検証役を Pro 固定とする判断をしています（運用の規定は [`workflow.md`](../.agents/rules/workflow.md#4-メインエージェントによる自己検証の禁止) §4 の「モデル指定」）。
 
 ## 6. 補足
 
